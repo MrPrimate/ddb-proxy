@@ -181,7 +181,8 @@ app.post(["/proxy/character", "/proxy/v5/character"], cors(), express.json(), (r
   }
 
   const updateId = req.body.updateId ? req.body.updateId : 0;
-  const cobaltId = `${characterId}${cobalt}`;
+  // used as a cache key and in logs, so it must never contain the raw cobalt cookie
+  const cobaltId = authentication.getCacheId(`${characterId}${cobalt ?? ""}`);
   let campaignId = null;
 
   authentication.getBearerToken(cobaltId, cobalt).then(() => {
@@ -371,6 +372,14 @@ app.post("/proxy/campaigns", cors(), express.json(), (req, res) => {
         return res.json({ success: false, message: "Unknown error during campaign get: " + error });
       });
   });
+});
+
+// log errors (e.g. malformed JSON bodies) without the request body, which carries the cobalt cookie
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = err.status || err.statusCode || 500;
+  console.error(`Request error on ${req.method} ${req.path}: ${status} ${err.type ?? err.name ?? "error"}`);
+  res.status(status).json({ success: false, message: status === 400 ? "Invalid request body." : "Internal error." });
 });
 
 app.listen(port, () => {
