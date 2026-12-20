@@ -16,7 +16,7 @@ function getBearerToken(id, cobalt) {
   return new Promise((resolve) => {
     if (cobalt && cobalt !== "" && !isJSON(`{ "cobalt": "${cobalt}" }`)) {
       console.log(`Invalid token for ${id}`);
-      return null;
+      resolve(null);
     } else if (cobalt && cobalt !== "") {
       fetch(CONFIG.urls.authService, {
         method: "POST",
@@ -27,9 +27,16 @@ function getBearerToken(id, cobalt) {
       })
         .then((response) => response.json())
         .then((data) => {
-          if (!data.token || !data.token.length) resolve(null);
-          CACHE_AUTH.add(id, data.token);
-          resolve(data.token);
+          if (!data.token || !data.token.length) {
+            resolve(null);
+          } else {
+            CACHE_AUTH.add(id, data.token);
+            resolve(data.token);
+          }
+        })
+        .catch((error) => {
+          console.error(`getBearerToken fetch failed for ${id}:`, error);
+          resolve(null);
         });
     } else {
       console.log("NO COBALT TOKEN");
