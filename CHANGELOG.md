@@ -1,3 +1,8 @@
+# 0.0.29
+
+* Address cobalt cookie output to logs.
+* Address an issue where the proxy did not return the same shape as the official proxy when auth failed.
+
 # 0.0.27
 
 * WoW class support.
